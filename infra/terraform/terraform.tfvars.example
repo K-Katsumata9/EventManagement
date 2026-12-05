@@ -2,7 +2,7 @@
 # cp terraform.tfvars.example terraform.tfvars
 
 db_password       = "CHANGE_ME_STRONG_PASSWORD"
-rails_master_key  = "CHANGE_ME_RAILS_MASTER_KEY" # backend/config/master.key の値
+secret_key_base   = "CHANGE_ME_SECRET_KEY_BASE"  # openssl rand -hex 64 で生成した値
 
 # SSHで入りたい場合のみ設定（空文字ならSSHキー未設定）
 # ssh_key_name     = "my-keypair"

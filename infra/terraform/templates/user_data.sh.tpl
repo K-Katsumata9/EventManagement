@@ -21,7 +21,7 @@ EOF
 cat > /opt/eventmanagement/.env <<EOF
 BACKEND_IMAGE=${backend_image}
 FRONTEND_IMAGE=${frontend_image}
-RAILS_MASTER_KEY=${rails_master_key}
+SECRET_KEY_BASE=${secret_key_base}
 DB_HOST=${db_host}
 DB_PORT=${db_port}
 DB_NAME=${db_name}
