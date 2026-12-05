@@ -3,6 +3,9 @@
 EventManagementをAWS（EC2 + RDS + ECR）にTerraformでデプロイする手順。
 構成の詳細は [docs/infra-design.md](../docs/infra-design.md) を参照。
 
+> **通常は `./infra/deploy.sh`（一括デプロイ）と `./infra/destroy.sh`（一括削除）を使う。**
+> 以下は、スクリプトが内部で行っている処理を手動で1ステップずつ実行する場合の手順。
+
 ## 前提
 
 - AWS CLI設定済み（`aws sts get-caller-identity`で確認）
@@ -19,7 +22,7 @@ cp terraform.tfvars.example terraform.tfvars
 `terraform.tfvars`に以下を設定する（このファイルはgit管理外）:
 
 - `db_password`: RDSのマスターパスワード（任意の強固な文字列）
-- `rails_master_key`: `backend/config/master.key` の値
+- `secret_key_base`: `openssl rand -hex 64` で生成した値（Railsのセッション署名などに使う秘密値。`master.key`は不要）
 
 ## 2. インフラ構築
 
@@ -63,7 +66,7 @@ EC2起動時のuser_dataが自動でECRログイン・`docker-compose.prod.yml`�
 3. SSM Session Manager経由でEC2に接続し、手動で`docker compose up -d`を実行する
 
 ```
-INSTANCE_ID=$(terraform output -raw ... ) # または `aws ec2 describe-instances` で確認
+INSTANCE_ID=$(terraform output -raw ec2_instance_id)
 
 aws ssm send-command \
   --instance-ids "$INSTANCE_ID" \
@@ -100,6 +103,8 @@ terraform destroy
 ECRリポジトリは`force_delete = true`を設定しているため、イメージが残っていても削除できる。
 
 ## 注意点・ハマりどころ
+
+- **AMIのフィルタ**: `al2023-ami-*-x86_64` だと SSM Agent 非搭載の minimal AMI（`al2023-ami-minimal-*`）にマッチすることがあり、EC2がSSMに登録されない。`al2023-ami-2023.*-kernel-*-x86_64` で標準AMIに限定している（`ec2.tf`）。
 
 - **EC2のroot volumeサイズ**: AMIのスナップショットサイズ以上が必要。20GBでは`InvalidBlockDeviceMapping`エラーになるため30GBに設定している（`ec2.tf`）。
 - **Railsのforce_ssl**: 本番環境はデフォルトで`config.force_ssl = true`になっており、HTTPで直接EC2にアクセスする本構成ではリダイレクトループになる。`RAILS_FORCE_SSL=false` / `RAILS_ASSUME_SSL=false`を環境変数で渡して無効化している（`docker-compose.prod.yml`）。

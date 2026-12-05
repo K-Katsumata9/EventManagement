@@ -3,7 +3,7 @@ services:
     image: ${BACKEND_IMAGE}
     container_name: eventmanagement-backend
     environment:
-      RAILS_MASTER_KEY: ${RAILS_MASTER_KEY}
+      SECRET_KEY_BASE: ${SECRET_KEY_BASE}
       RAILS_ASSUME_SSL: "false"
       RAILS_FORCE_SSL: "false"
       DB_HOST: ${DB_HOST}

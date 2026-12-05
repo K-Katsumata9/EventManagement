@@ -58,8 +58,8 @@ variable "db_password" {
   sensitive   = true
 }
 
-variable "rails_master_key" {
-  description = "Rails credentials復号用のmaster key（backend/config/master.keyの値）"
+variable "secret_key_base" {
+  description = "Railsのsecret_key_base（`openssl rand -hex 64` などで生成した128文字の16進文字列）"
   type        = string
   sensitive   = true
 }

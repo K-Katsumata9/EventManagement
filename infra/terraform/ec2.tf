@@ -4,7 +4,8 @@ data "aws_ami" "amazon_linux" {
 
   filter {
     name   = "name"
-    values = ["al2023-ami-*-x86_64"]
+    # "al2023-ami-*" だと SSM Agent 非搭載の minimal AMI にもマッチするため標準AMIに限定する
+    values = ["al2023-ami-2023.*-kernel-*-x86_64"]
   }
 }
 
@@ -36,7 +37,7 @@ resource "aws_instance" "app" {
     docker_compose_content = file("${path.module}/../../docker-compose.prod.yml")
     backend_image          = local.backend_image
     frontend_image         = local.frontend_image
-    rails_master_key       = var.rails_master_key
+    secret_key_base        = var.secret_key_base
     db_host                = aws_db_instance.main.address
     db_port                = aws_db_instance.main.port
     db_name                = var.db_name
